@@ -15,7 +15,7 @@ module "cdn" {
   default_root_object                = "index.html"
 
   deployment_principal_arns = {
-    (var.gh_action_role) = ["*"]
+    (var.deployment_role_arn) = ["*"]
   }
 
   custom_error_response = [
