@@ -9,10 +9,6 @@ on:
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
-env:
-  AWS_GITHUB_OIDC_ROLE: ${{ secrets.AWS_MGMT_ROLE_ARN }}
-  AWS_GITHUB_ACTIONS_ROLE: ${{ secrets.AWS_GITHUB_ROLE_ARN }}
-
 permissions:
   id-token: write
   contents: read
@@ -24,6 +20,7 @@ defaults:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: site-deploy
 
     concurrency:
       group: deploy-site-${{ github.ref }}
@@ -35,16 +32,21 @@ jobs:
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ env.AWS_GITHUB_OIDC_ROLE }}
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Configure AWS authentication
+        uses: ugns/actions-configure-terraform-aws@5ea37f05a83d433157e2f5c883edaba337cc4ba1
+        with:
+          broker-role: ${{ vars.AWS_TERRAFORM_BROKER_DEPLOY_ROLE_ARN }}
+          state-role: ${{ vars.AWS_TERRAFORM_STATE_DEPLOY_ROLE_ARN }}
+          workload-role: ${{ vars.AWS_TERRAFORM_WORKLOAD_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
 
       - name: Terraform Init
         working-directory: terraform/
-        run: terraform init -no-color -backend-config="key=${{ github.repository }}/terraform.tfstate"
+        run: terraform init -no-color
 
       - name: Read Terraform outputs
         id: tf
@@ -54,13 +56,6 @@ jobs:
           echo "distribution_id=$(terraform output -raw cloudfront_distribution_id)" >> "$GITHUB_OUTPUT"
           echo "contact_api_url=$(terraform output -raw contact_api_url)" >> "$GITHUB_OUTPUT"
 
-      - name: Configure deployment AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ env.AWS_GITHUB_ACTIONS_ROLE }}
-          role-chaining: true
-          aws-region: us-east-1
-
       - name: Inject contact API URL
         run: |
           sed "s|__CONTACT_API_URL__|${{ steps.tf.outputs.contact_api_url }}|g" \
@@ -69,16 +64,16 @@ jobs:
 
       - name: Sync site to S3
         run: |
-          aws s3 sync site/ "s3://${{ steps.tf.outputs.s3_bucket }}" \
+          aws --profile terraform-workload s3 sync site/ "s3://${{ steps.tf.outputs.s3_bucket }}" \
             --delete \
             --cache-control "public, max-age=3600"
 
-          aws s3 cp site/js/config.js "s3://${{ steps.tf.outputs.s3_bucket }}/js/config.js" \
+          aws --profile terraform-workload s3 cp site/js/config.js "s3://${{ steps.tf.outputs.s3_bucket }}/js/config.js" \
             --cache-control "no-cache, no-store, must-revalidate" \
             --content-type "application/javascript"
 
       - name: Invalidate CloudFront cache
         run: |
-          aws cloudfront create-invalidation \
+          aws --profile terraform-workload cloudfront create-invalidation \
             --distribution-id "${{ steps.tf.outputs.distribution_id }}" \
             --paths "/*"
