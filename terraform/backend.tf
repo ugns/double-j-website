@@ -1,14 +1,10 @@
 terraform {
-  required_version = ">= 1.0.0"
-
   backend "s3" {
     region       = "us-east-1"
     bucket       = "ugns-use1-terraform-state"
+    key          = "ugns/double-j-website/terraform.tfstate"
     use_lockfile = true
-    profile      = ""
-    encrypt      = "true"
-    assume_role = {
-      role_arn = "arn:aws:iam::465691465286:role/GitHubActionsExecution"
-    }
+    profile      = "terraform-state"
+    encrypt      = true
   }
 }
