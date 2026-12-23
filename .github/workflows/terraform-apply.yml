@@ -1,0 +1,29 @@
+name: Terraform apply
+on:
+  workflow_dispatch:
+    inputs:
+      plan_run_id:
+        required: true
+        type: string
+      plan_attempt:
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+concurrency:
+  group: terraform-infrastructure
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    uses: ugns/reusable-workflows/.github/workflows/terraform-apply.yml@de2969f975475c0011297ff6230e4489acab7a74 # v0.2.0
+    with:
+      working-directory: terraform
+      aws-authentication: true
+      environment: terraform-deploy
+      plan-run-id: ${{ inputs.plan_run_id }}
+      plan-attempt: ${{ inputs.plan_attempt }}
+    secrets:
+      TERRAFORM_PLAN_ARTIFACT_PASSWORD: ${{ secrets.TERRAFORM_PLAN_ARTIFACT_PASSWORD }}
