@@ -20,7 +20,7 @@ defaults:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: site-deploy
+    environment: terraform-deploy
 
     concurrency:
       group: deploy-site-${{ github.ref }}
