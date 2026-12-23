@@ -1,11 +1,12 @@
-variable "gh_action_role" {
-  description = "AWS IAM ARN for Terraform GitHub Actions"
+variable "deployment_role_arn" {
+  description = "Stable IAM role ARN authorized to deploy website content"
   type        = string
 }
 
 variable "repository" {
-  description = "Source respository"
+  description = "Source repository"
   type        = string
+  default     = "https://github.com/ugns/double-j-website"
 }
 
 variable "domain_name" {
