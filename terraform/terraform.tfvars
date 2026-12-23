@@ -13,3 +13,5 @@ name        = "website"
 tags = {
   Repository = "ugns/double-j-website"
 }
+
+deployment_role_arn = "arn:aws:iam::072105303426:role/ugns-terraform-workload-deploy"
