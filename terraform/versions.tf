@@ -19,10 +19,10 @@ terraform {
 
 provider "aws" {
   region  = "us-east-1"
-  profile = "terraform-workload"
+  profile = var.aws_profile
 }
 
 provider "awsutils" {
   region  = "us-east-1"
-  profile = "terraform-workload"
+  profile = var.aws_profile
 }
