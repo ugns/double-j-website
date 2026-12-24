@@ -24,3 +24,9 @@ variable "contact_recipient_email" {
   description = "Email address that receives contact form submissions"
   type        = string
 }
+
+variable "aws_profile" {
+  description = "AWS workload profile"
+  type        = string
+  default     = "terraform-workload"
+}
