@@ -40,6 +40,7 @@ jobs:
         id: apply
         with:
           working-directory: terraform
+          backend-key: ${{ github.repository }}/terraform.tfstate
           environment: terraform-deploy
           plan-artifact-password: ${{ secrets.TERRAFORM_PLAN_ARTIFACT_PASSWORD }}
           plan-run-id: ${{ inputs.plan_run_id }}

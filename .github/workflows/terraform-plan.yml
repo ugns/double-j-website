@@ -34,6 +34,7 @@ jobs:
         id: plan
         with:
           working-directory: terraform
+          backend-key: ${{ github.repository }}/terraform.tfstate
           environment: terraform-deploy
           publish-plan: ${{ github.event_name != 'pull_request' }}
           plan-artifact-password: ${{ secrets.TERRAFORM_PLAN_ARTIFACT_PASSWORD }}
