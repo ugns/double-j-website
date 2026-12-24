@@ -10,6 +10,15 @@ on:
       - '.terraform-version'
       - '.github/workflows/terraform-plan.yml'
       - '.github/workflows/terraform-apply.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'terraform/**'
+      - 'lambda/**'
+      - '.terraform-version'
+      - '.github/workflows/terraform-plan.yml'
+      - '.github/workflows/terraform-apply.yml'
 permissions:
   contents: read
   id-token: write
