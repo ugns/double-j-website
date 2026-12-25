@@ -53,7 +53,9 @@ jobs:
 
       - name: Terraform Init
         working-directory: terraform/
-        run: terraform init -no-color
+        run: |
+          terraform init -no-color -input=false -lockfile=readonly \
+            -backend-config="key=${{ github.repository }}/terraform.tfstate"
 
       - name: Read Terraform outputs
         id: tf
