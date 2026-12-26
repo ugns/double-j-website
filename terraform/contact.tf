@@ -2,7 +2,7 @@
 
 module "ses" {
   source  = "cloudposse/ses/aws"
-  version = "0.25.2"
+  version = "0.25.3"
 
   domain            = var.domain_name
   zone_id           = data.aws_route53_zone.this.zone_id
